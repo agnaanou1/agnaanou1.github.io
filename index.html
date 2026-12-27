@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g+Ub7dq/pWp5bCZlBP1eu9WO3wF8Cg+VkxdaBsGxONg='; style-src 'sha256-MxPZzE54oh+xvojLx0KFaluP6ji0PD4om4DGIiroikE='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ouvrir le mail</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font:17px -apple-system,sans-serif;background:#c0d4fe;color:#111e3b}a{background:#1b3d9c;color:#fff;text-decoration:none;font-weight:600;padding:16px 28px;border-radius:16px}[hidden]{display:none}@media(prefers-color-scheme:dark){body{background:#152448;color:#ecf2fe}a{background:#adc7ff;color:#152448}}</style></head>
+<body><p id="text">Ouverture…</p><a id="open" hidden>Ouvrir</a>
+<script>(function () {
+  "use strict";
+  // Deux destinations fixes. Aucune adresse ne peut etre fournie de l'exterieur.
+  function build(hash) {
+    var m = /^#(g|o)=([A-Za-z0-9_\-]{1,400}={0,2})&a=([A-Za-z0-9._\-]{1,64}@[A-Za-z0-9\-]{1,63}(?:\.[A-Za-z0-9\-]{1,63}){1,4})$/.exec(hash);
+    if (!m) return null;
+    var id = encodeURIComponent(m[2]), account = encodeURIComponent(m[3]);
+    if (m[1] === "g") {
+      if (!/^[0-9]{10,20}$/.test(m[2])) return null;
+      return { app: "Gmail", url: "googlegmail://conversation/?conversationID=thread-f:" + id + "&account=" + account };
+    }
+    return { app: "Outlook", url: "ms-outlook://emails/message/open?restID=" + id + "&account=" + account };
+  }
+  var target = window.top === window.self ? build(window.location.hash) : null;
+  // L'identifiant disparait de la barre d'adresse et de l'entree d'historique.
+  window.history.replaceState(null, "", window.location.pathname);
+  var link = document.getElementById("open"), text = document.getElementById("text");
+  if (!target) { text.textContent = "Lien non valide."; return; }
+  link.textContent = "Ouvrir dans " + target.app;
+  link.href = target.url;
+  link.hidden = false;
+  text.textContent = "";
+  window.location.href = target.url;
+})();</script></body></html>
