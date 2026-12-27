@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g+Ub7dq/pWp5bCZlBP1eu9WO3wF8Cg+VkxdaBsGxONg='; style-src 'sha256-MxPZzE54oh+xvojLx0KFaluP6ji0PD4om4DGIiroikE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wv9QsiOAIAOgeNTK1FS6ec42ffs9GA+nhL4T6Nj7eAM='; style-src 'sha256-0m8NmXtHDAWOimMBdtZANjcumxyJTO9UlOb3902a6lU='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Ouvrir le mail</title>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font:17px -apple-system,sans-serif;background:#c0d4fe;color:#111e3b}a{background:#1b3d9c;color:#fff;text-decoration:none;font-weight:600;padding:16px 28px;border-radius:16px}[hidden]{display:none}@media(prefers-color-scheme:dark){body{background:#152448;color:#ecf2fe}a{background:#adc7ff;color:#152448}}</style></head>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font:17px -apple-system,sans-serif;background:#c0d4fe;color:#111e3b}a::before{content:'';position:fixed;inset:0}a{background:#1b3d9c;color:#fff;text-decoration:none;font-weight:600;padding:16px 28px;border-radius:16px}[hidden]{display:none}@media(prefers-color-scheme:dark){body{background:#152448;color:#ecf2fe}a{background:#adc7ff;color:#152448}}</style></head>
 <body><p id="text">Ouverture…</p><a id="open" hidden>Ouvrir</a>
 <script>(function () {
   "use strict";
@@ -27,5 +27,18 @@
   link.href = target.url;
   link.hidden = false;
   text.textContent = "";
-  window.location.href = target.url;
+  // Safari ignore une ouverture demandee pendant qu'il s'affiche encore : on attend que la page soit visible.
+  var tries = 0, left = false;
+  function go() {
+    if (left || tries >= 2 || document.hidden) return;
+    tries += 1;
+    if (tries === 1) { window.location.href = target.url; window.setTimeout(go, 1500); }
+    else link.click();
+  }
+  function start() { if (tries === 0 && !document.hidden) window.setTimeout(go, 250); }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (tries > 0) left = true; } else start();
+  });
+  window.addEventListener("pagehide", function () { left = true; });
+  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();</script></body></html>
